@@ -113,7 +113,7 @@ input.inp{width:100%;max-width:420px;font:inherit;padding:8px 10px;border:2px so
 <section id="intro"><div class="card"><h3>How to use this cahier</h3><div class="card"><h3>How we work · notre méthode de cours</h3><ul><li>🎧 <b>Camera off</b> — pour entraîner votre oreille, comme au téléphone.</li><li>👄 <b>Camera on</b> — pour la prononciation : on voit la bouche.</li><li>⏱ <b>1 hour</b> = 10–15 min free conversation · ~30 min lesson · ~15 min review.</li></ul></div><ul><li>Les séances apparaissent dans les onglets en haut.</li><li>🔊 Écoutez d'abord lentement, puis à vitesse normale. Les écoutes utilisent la voix de votre appareil.</li><li>Le français est caché : ouvrez « Aide en français » ou « Show French » seulement si besoin.</li><li>Les boutons <b>Check</b> corrigent les exercices ; les modèles s'affichent seulement sur demande.</li><li>L'écriture est facultative et n'est pas corrigée automatiquement.</li><li><b>Presentation mode</b> : une carte à la fois, flèches ◀ ▶ (pour le cours en partage d'écran).</li></ul>
 <p id="ttsnote" class="note" hidden>Audio is not available in this browser. Try Chrome, Edge or Safari.</p></div>
 <div class="privacy" role="note"><b>Privacy.</b> Vos réponses et vos notes restent uniquement sur cet appareil, dans ce navigateur. Rien n'est envoyé. / Your answers and notes stay only on this device. Nothing is sent anywhere.</div>
-<div class="tools"><button type="button" class="b acc" id="btn-dl">⬇ Download my answers (.txt)</button><button type="button" class="b" id="btn-print">🖨 Print / PDF</button><button type="button" class="b warn" id="btn-reset">Reset</button><span id="savestate" aria-live="polite"></span></div></section>
+<div class="tools"><button type="button" class="b" id="btn-copy">Copier mes réponses</button><button type="button" class="b acc" id="btn-dl">Télécharger mes réponses (.txt)</button><button type="button" class="b" id="btn-print">🖨 Print / PDF</button><button type="button" class="b warn" id="btn-reset">Tout effacer</button><span id="savestate" aria-live="polite"></span></div></section>
 
 
 
@@ -181,15 +181,18 @@ document.addEventListener('click',function(e){var b=e.target.closest?e.target.cl
  if(b.id==='btn-mode'){setMode(!document.body.classList.contains('present'));return;}
  if(b.id==='pprev'){go(-1);return;}if(b.id==='pnext'){go(1);return;}if(b.id==='pexit'){setMode(false);return;}
  if(b.id==='btn-print'){window.print();return;}
+ if(b.id==='btn-copy'){copyAnswers();return;}
  if(b.id==='btn-dl'){download();return;}
- if(b.id==='btn-reset'){if(window.confirm('Erase all your answers and notes saved on this device? This cannot be undone.')){st={};try{localStorage.removeItem(KEY);}catch(x){}location.reload();}return;}
+ if(b.id==='btn-reset'){if(window.confirm('Effacer toutes les réponses et notes enregistrées sur cet appareil ?')){st={};try{localStorage.removeItem(KEY);}catch(x){}location.reload();}return;}
 });
-function download(){var out=[document.title+' — my answers and notes',new Date().toLocaleString(),''],seen={};
+function answerText(){var out=[document.title+' — my answers and notes',new Date().toLocaleString(),''],seen={};
  Array.prototype.forEach.call(els,function(el){var k=el.getAttribute('data-k');if(seen[k])return;var lab=el.getAttribute('data-label')||k,val;
   if(el.type==='radio'){var s=document.querySelector('input[name="'+k+'"]:checked');if(!s)return;val=s.parentNode.textContent.trim();}
   else if(el.type==='checkbox'){if(!el.checked)return;val='✔';}else{val=(el.value||'').trim();if(!val)return;}
   seen[k]=1;out.push('['+k+'] '+lab.replace(/<[^>]+>/g,''));out.push(val);out.push('');});
- var blob=new Blob([out.join('\n')],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ return out.join('\n');}
+function copyAnswers(){var n=document.getElementById('savestate');function fail(){n.textContent='Copie indisponible. Utilisez le bouton Télécharger.';}if(!navigator.clipboard){fail();return;}navigator.clipboard.writeText(answerText()).then(function(){n.textContent='Réponses copiées.';},fail);}
+function download(){var blob=new Blob([answerText()],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);
  a.download=(document.body.getAttribute('data-file')||'answers')+'.txt';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
 var first=document.getElementById('s1')?'s1':(panels[0]&&panels[0].id);showSession(first);
 })();
